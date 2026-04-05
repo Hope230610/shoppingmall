@@ -1,0 +1,45 @@
+package com.example.shoppingmallproduct.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+
+import com.example.shoppingmall.vo.ProductCategoryVO;
+import com.example.shoppingmallproduct.domain.ProductCategory;
+import com.example.shoppingmallproduct.mapper.ProductCategoryMapper;
+import com.example.shoppingmallproduct.service.ProductCategorySerivce;
+import org.springframework.stereotype.Service;
+
+import jakarta.annotation.Resource;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+public class ProductCategoryServiceImpl extends ServiceImpl<ProductCategoryMapper, ProductCategory>
+        implements ProductCategorySerivce {
+    @Resource
+    private ProductCategoryMapper productCategoryMapper;
+
+    @Override
+    public List<ProductCategoryVO> getAllProductCategoryVO() {
+        // 一级分类嵌套二级分类
+        QueryWrapper wrapper = new QueryWrapper();
+        wrapper.eq("category_level", 1);
+        List<ProductCategory> levelOne = productCategoryMapper.selectList(wrapper);
+        // 转成VO
+        List<ProductCategoryVO> levelOneVO = levelOne.stream()
+                .map(e -> new ProductCategoryVO(e.getCategoryId(), e.getCategoryName(), e.getCategoryNum()))
+                .collect(Collectors.toList());
+        for (ProductCategoryVO productCategoryVO : levelOneVO) {
+            wrapper = new QueryWrapper();
+            wrapper.eq("category_level", 2);
+            wrapper.eq("parent_id", productCategoryVO.getCategoryId());
+            List<ProductCategory> levelTwo = productCategoryMapper.selectList(wrapper);
+            List<ProductCategoryVO> levelTwoVO = levelTwo.stream()
+                    .map(e -> new ProductCategoryVO(e.getCategoryId(), e.getCategoryName(), e.getCategoryNum()))
+                    .collect(Collectors.toList());
+            productCategoryVO.setChildren(levelTwoVO);
+        }
+
+        return levelOneVO;
+    }
+}

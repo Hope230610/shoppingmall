@@ -1,0 +1,81 @@
+package com.example.shoppingmallproduct.controller;
+
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
+import com.example.shoppingmall.common.lang.Result;
+import com.example.shoppingmallproduct.domain.Img;
+import com.example.shoppingmallproduct.mapper.ImgMapper;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.annotation.Resource;
+import java.util.List;
+
+@RestController
+@RequestMapping("/img")
+public class ImgController {
+
+    @Resource
+    private ImgMapper imgMapper;
+
+    @GetMapping("/findAll")
+    public List<Img> findAll() {
+        List<Img> img = imgMapper.selectList(null);
+        return img;
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public Result delete(@PathVariable("id") Integer id) {
+        imgMapper.deleteById(id);
+        return Result.success();
+    }
+
+    @GetMapping("/find/{id}")
+    public Img find(@PathVariable("id") Integer id) {
+        return this.imgMapper.selectById(id);
+    }
+
+    @PutMapping("/update")
+    public Result update(@RequestBody Img img) {
+        imgMapper.updateById(img);
+        return Result.success();
+    }
+
+    @PostMapping("/add")
+    public Result insert(@RequestBody Img img) {
+        imgMapper.insert(img);
+        return Result.success();
+    }
+
+    @PostMapping("/deleteBatch")
+    public Result deleteBatch(@RequestBody List<Integer> ids) {
+        imgMapper.deleteBatchIds(ids);
+        return Result.success();
+    }
+
+    @GetMapping("/finds/{customerId}")
+    public Result<?> findCustomerId(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @PathVariable Integer customerId) {
+        Page<Img> page = imgMapper.selectPage(new Page<>(pageNum, pageSize),
+                Wrappers.<Img>lambdaQuery().eq(Img::getCustomerId, customerId).orderByDesc(Img::getCreateTime));
+        return Result.success(page);
+    }
+
+    @GetMapping("/page")
+    public Result<?> findPage(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(defaultValue = "") String search) {
+        new Page<>(pageNum, pageSize);
+        Page<Img> imgPage = imgMapper.selectPage(new Page<>(pageNum, pageSize),
+                Wrappers.<Img>lambdaQuery().like(Img::getProductName, search).orderByDesc(Img::getCreateTime));
+        LambdaQueryWrapper<Img> query = Wrappers.<Img>lambdaQuery().orderByDesc(Img::getCreateTime);
+        if (StrUtil.isNotBlank(search)) {
+            query.like(Img::getProductName, search);
+        }
+        return Result.success(imgPage);
+    }
+
+}

@@ -1,0 +1,89 @@
+package com.example.shoppingmallproduct.controller;
+
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+
+import com.example.shoppingmall.common.lang.Result;
+import com.example.shoppingmallproduct.domain.Comment;
+import com.example.shoppingmallproduct.mapper.CommentMapper;
+import com.example.shoppingmallproduct.service.CommentSerivce;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import jakarta.annotation.Resource;
+import java.util.List;
+
+/* 评论 */
+@RestController
+@RequestMapping("/comment")
+public class CommentController {
+
+    @Resource
+    CommentSerivce commentSerivce;
+
+    @Resource
+    CommentMapper commentMapper;
+
+    @PostMapping("/add")
+    public Result<?> save(@Validated @RequestBody Comment comment) {
+        commentSerivce.save(comment);
+        return Result.success();
+    }
+
+    @PutMapping
+    public Result<?> update(@Validated @RequestBody Comment comment) {
+        commentSerivce.updateById(comment);
+        return Result.success();
+    }
+
+    @DeleteMapping("/{commentId}")
+    public Result<?> delete(@PathVariable Integer commentId) {
+        commentSerivce.removeById(commentId);
+        return Result.success();
+
+    }
+
+    @PostMapping("/deleteBatch")
+    public Result<?> deleteBatch(@RequestBody List<Integer> ids) {
+        commentSerivce.removeByIds(ids);
+        return Result.success();
+    }
+
+    @GetMapping("/findAll")
+    public Result findAll() {
+        List<Comment> comments = commentMapper.selectList(null);
+        return Result.success(comments);
+    }
+
+    @GetMapping("/count")
+    public Result Count() {
+        Integer count = Math.toIntExact(commentMapper.selectCount(null));
+        return Result.success(count);
+    }
+
+    @GetMapping("/find/{productId}")
+    public Result<?> findProductId(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "5") Integer pageSize,
+            @PathVariable Integer productId) {
+        Page<Comment> page = commentMapper.selectPage(new Page<>(pageNum, pageSize),
+                Wrappers.<Comment>lambdaQuery().eq(Comment::getProductId, productId));
+        return Result.success(page);
+    }
+
+    @GetMapping("/page")
+    public Result<?> findPage(@RequestParam(defaultValue = "1") Integer pageNum,
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            @RequestParam(defaultValue = "") String search) {
+        new Page<>(pageNum, pageSize);
+        Page<Comment> customerInfoPage = commentMapper.selectPage(new Page<>(pageNum, pageSize),
+                Wrappers.<Comment>lambdaQuery().like(Comment::getCustomerName, search));
+        LambdaQueryWrapper<Comment> query = Wrappers.<Comment>lambdaQuery().orderByDesc(Comment::getCommentId);
+        if (StrUtil.isNotBlank(search)) {
+            query.like(Comment::getCustomerName, search);
+        }
+        return Result.success(customerInfoPage);
+    }
+
+}

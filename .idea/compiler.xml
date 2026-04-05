@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="shoppingmall-user" />
+        <module name="shoppingmall-gateway" />
+        <module name="shoppingmall-common" />
+        <module name="shoppingmall-product" />
+        <module name="shoppingmall-order" />
+        <module name="shoppingmall-auth" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="untitled" target="1.8" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="shoppingmall-auth" options="" />
+      <module name="shoppingmall-common" options="" />
+      <module name="shoppingmall-gateway" options="" />
+      <module name="shoppingmall-order" options="" />
+      <module name="shoppingmall-product" options="" />
+      <module name="shoppingmall-user" options="" />
+    </option>
+  </component>
+</project>
